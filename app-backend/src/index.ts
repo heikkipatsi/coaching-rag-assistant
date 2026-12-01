@@ -1,6 +1,5 @@
 import express from "express";
-import { askClaude } from "./claude.js";
-import { searchChunks } from "./search.js";
+import { answerQuestion } from "./answer.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3001;
@@ -13,7 +12,6 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-const K = 3; // montako katkelmaa haetaan (evaluoinnissa muuttuja: recall@k)
 const MAX_QUESTION_LENGTH = 500;
 
 app.post("/api/chat", async (req, res) => {
@@ -29,9 +27,14 @@ app.post("/api/chat", async (req, res) => {
     return;
   }
 
+  const mode = req.body.mode ?? "L2";
+  if (mode !== "L1" && mode !== "L2") {
+    res.status(400).json({ error: "Kentän 'mode' pitää olla 'L1' tai 'L2'" });
+    return;
+  }
+
   try {
-    const chunks = await searchChunks(question, K);
-    const answer = await askClaude(question, chunks);
+    const { answer, chunks } = await answerQuestion(question, mode);
     // Lähteet mukaan vastaukseen (frontend ja evaluointi tarvitsevat ne)
     const sources = chunks.map((c) => ({
       docTitle: c.docTitle,
