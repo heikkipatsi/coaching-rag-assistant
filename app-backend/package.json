@@ -8,6 +8,8 @@
     "ingest": "tsx --env-file=../.env src/ingest.ts",
     "ask": "tsx --env-file=../.env src/ask.ts",
     "ask:l1": "tsx --env-file=../.env src/ask.ts --l1",
+    "eval": "tsx --env-file=../.env src/eval.ts",
+    "eval:check": "tsx --env-file=../.env src/eval.ts --check",
     "build": "tsc",
     "start": "node --env-file=../.env dist/index.js"
   },

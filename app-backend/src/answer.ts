@@ -2,7 +2,7 @@
 import { askClaude, type Mode } from "./claude.js";
 import { searchChunks, type SearchResult } from "./search.js";
 
-const K = 3; // montako katkelmaa vastaukseen haetaan
+export const K = 3; // montako katkelmaa vastaukseen haetaan
 
 export async function answerQuestion(
   question: string,
