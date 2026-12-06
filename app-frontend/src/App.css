@@ -1,0 +1,29 @@
+/* Perusversion minimaaliset tyylit; ulkoasu viimeistellään myöhemmin */
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+textarea {
+  font: inherit;
+  padding: 8px;
+  resize: vertical;
+}
+
+button {
+  align-self: flex-start;
+  font: inherit;
+  padding: 6px 16px;
+}
+
+/* Säilyttää vastauksen rivinvaihdot */
+.answer {
+  white-space: pre-wrap;
+}
