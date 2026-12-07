@@ -1,8 +1,23 @@
 :root {
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  color-scheme: dark;   /* selaimen omat osat (kenttä, vierityspalkki) tummina */
+  color: #f2f2f5;       /* tekstin väri */
 }
 
 body {
   margin: 0;
+  background: #12141f;  /* sivun tausta */
+}   
+
+/* Erillinen kerros sisällön takana, jotta vain kuva sumenee eikä teksti */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20px;         /* hieman ikkunaa suurempi, ettei sumennuksen reuna näy */
+  z-index: -1;
+  background:
+    linear-gradient(rgba(10, 12, 20, 0.6), rgba(10, 12, 20, 0.6)),  /* tummennus luettavuuteen */
+    url('/tausta.jpg') center / cover;
+  filter: blur(8px);
 }
