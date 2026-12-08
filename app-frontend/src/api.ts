@@ -21,17 +21,18 @@ export async function askChat(question: string): Promise<ChatResponse> {
       body: JSON.stringify({ question }),
     })
   } catch {
-    // fetch heittää vain, jos yhteys ei muodostu (esim. backend ei käynnissä)
+    // fetch heittää vain, jos yhteys ei muodostu lainkaan (esim. Vite tai verkko alhaalla).
+    // Jos vain backend on alhaalla, proxy vastaa itse virhekoodilla (käsitellään alla).
     throw new Error('Palvelimeen ei saatu yhteyttä. Yritä myöhemmin uudelleen.')
   }
 
   if (!res.ok) {
-    // Backend palauttaa virheessä { error: "..." }
+    // Backend palauttaa virheessä { error: "..." }. Jos sitä ei ole, vastaus ei tullut backendiltä.
     const body: unknown = await res.json().catch(() => null)
     const message =
       body && typeof body === 'object' && 'error' in body && typeof body.error === 'string'
         ? body.error
-        : 'Vastauksen haku epäonnistui.'
+        : 'Palvelu ei juuri nyt vastaa. Yritä hetken kuluttua uudelleen.'
     throw new Error(message)
   }
 

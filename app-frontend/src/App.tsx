@@ -24,15 +24,10 @@ function App() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, loading, error])
 
-  // Kutsutaan sekä painikkeesta (lomake) että Enter-näppäimestä (näppäintapahtuma)
-  async function handleSubmit(e: React.SyntheticEvent) {
-    e.preventDefault() // estää lomakkeen sivunlatauksen ja Enterin rivinvaihdon
-    const asked = question.trim()
-    setQuestion('') // tyhjentää kentän; teksti on jo talteen muuttujassa asked
+  // Hakee vastauksen. Erillään lähetyksestä, jotta "Yritä uudelleen" ei lisää kysymystä toiseen kertaan.
+  async function fetchAnswer(asked: string) {
     setError(null)
     setLoading(true)
-    // Funktiomuoto (prev => ...) lisää viestin sen hetkisen listan perään
-    setMessages((prev) => [...prev, { role: 'user', text: asked }])
     try {
       const res = await askChat(asked)
       setMessages((prev) => [...prev, { role: 'assistant', text: res.answer, sources: res.sources }])
@@ -43,7 +38,19 @@ function App() {
     }
   }
 
-  const canSubmit = question.trim() !== '' && question.length <= MAX_QUESTION_LENGTH && !loading
+  // Kutsutaan sekä painikkeesta (lomake) että Enter-näppäimestä (näppäintapahtuma)
+  function handleSubmit(e: React.SyntheticEvent) {
+    e.preventDefault() // estää lomakkeen sivunlatauksen ja Enterin rivinvaihdon
+    const asked = question.trim()
+    setQuestion('') // tyhjentää kentän; teksti on jo talteen muuttujassa asked
+    // Funktiomuoto (prev => ...) lisää viestin sen hetkisen listan perään
+    setMessages((prev) => [...prev, { role: 'user', text: asked }])
+    fetchAnswer(asked)
+  }
+
+  const tooLong = question.length > MAX_QUESTION_LENGTH
+  const canSubmit = question.trim() !== '' && !tooLong && !loading
+  const lastQuestion = messages.findLast((m) => m.role === 'user')?.text
 
   return (
     <main>
@@ -71,13 +78,34 @@ function App() {
         ))}
 
         {/* Viestialueen sisällä, jotta ne vierittyvät mukana eivätkä siirrä kirjoituskenttää */}
-        {loading && <p>Haetaan vastausta…</p>}
-        {error && <p role="alert">{error}</p>}
+        {loading && (
+          <div className="bubble assistant typing" role="status">
+            <span className="dot" aria-hidden="true" />
+            <span className="dot" aria-hidden="true" />
+            <span className="dot" aria-hidden="true" />
+            <span className="visually-hidden">Haetaan vastausta…</span>
+          </div>
+        )}
+        {error && (
+          <div className="error" role="alert">
+            <p>{error}</p>
+            {lastQuestion && (
+              <button type="button" onClick={() => fetchAnswer(lastQuestion)}>
+                Yritä uudelleen
+              </button>
+            )}
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="question">Kysy valmennuksesta</label>
+        <div className="form-head">
+          <label htmlFor="question">Kysy valmennuksesta</label>
+          <span className={tooLong ? 'counter over' : 'counter'}>
+            {question.length}/{MAX_QUESTION_LENGTH}
+          </span>
+        </div>
         {/* Laatikko, jonka sisällä ovat sekä tekstikenttä että lähetyspainike */}
         <div className="input-box">
           <textarea
