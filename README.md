@@ -75,7 +75,7 @@ cd app-frontend && npm run dev    # UI on http://localhost:5173
 
 Open http://localhost:5173. In development, Vite proxies `/api` requests to the backend.
 
-The stylesheet refers to an optional background image, `app-frontend/public/tausta.jpg`, which is not included in the repository. Without it the page has a plain dark background.
+The background image (`app-frontend/public/tausta.jpg`, resized) is [from Pexels](https://www.pexels.com/fi-fi/kuva/kuntosali-sisalla-tyhja-treenivalineet-9545907/) and used under the [Pexels License](https://www.pexels.com/license/).
 
 ## API
 
