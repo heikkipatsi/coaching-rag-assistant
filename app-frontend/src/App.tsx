@@ -111,6 +111,7 @@ function App() {
           <textarea
             id="question"
             value={question}
+            spellCheck={false}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyDown={(e) => {
               // Enter lähettää, Shift+Enter tekee rivinvaihdon
