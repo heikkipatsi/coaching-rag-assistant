@@ -53,7 +53,9 @@ export async function askClaude(
 
   const response = await getClient().messages.create({
     model,
-    max_tokens: 1024, // chat-vastaus on lyhyt; raja estää rönsyilevän ja kalliin vastauksen
+    // Raja kattaa sekä mallin sisäisen päättelyn että näkyvän vastauksen.
+    // 1024 oli liian vähän: päättely vei suurimman osan ja vastaus katkesi.
+    max_tokens: 4096,
     system: `${BASE_RULES}\n${MODE_RULES[mode]}`,
     messages: [{ role: "user", content: buildUserMessage(question, chunks, mode) }],
   });
@@ -63,8 +65,15 @@ export async function askClaude(
   }
 
   // content on lista lohkoja (text, thinking, ...) - otetaan vain tekstilohkot
-  return response.content
+  const text = response.content
     .filter((block) => block.type === "text")
     .map((block) => block.text)
     .join("");
+
+  // Jos raja tuli silti vastaan, kerrotaan se eikä näytetä puolikasta vastausta kokonaisena
+  if (response.stop_reason === "max_tokens") {
+    console.warn("Claude-vastaus katkesi: max_tokens täyttyi");
+    return `${text}\n\n(Vastaus jäi kesken. Kysy tarkemmin tai ota yhteyttä valmentajaasi.)`;
+  }
+  return text;
 }
